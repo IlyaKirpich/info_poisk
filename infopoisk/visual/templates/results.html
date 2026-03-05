@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ query }} - Search Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-small {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .search-form-small {
+            flex: 1;
+        }
+
+        .search-box-small {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input-small {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input-small:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-button-small {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .search-button-small:hover {
+            opacity: 0.9;
+        }
+
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .stats {
+            margin: 20px 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .results-list {
+            list-style: none;
+        }
+
+        .result-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-title {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .result-title a {
+            color: #1a0dab;
+            text-decoration: none;
+        }
+
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+
+        .result-url {
+            font-size: 14px;
+            color: #006621;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 40px 0;
+        }
+
+        .pagination-link {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .pagination-link:hover:not(.disabled) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .pagination-link.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .page-info {
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        .no-results h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .no-results p {
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .logo-small {
+                text-align: center;
+            }
+            
+            .search-box-small {
+                flex-direction: column;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo-small">🔍 WebSearch</a>
+            <form class="search-form-small" action="/search" method="get">
+                <div class="search-box-small">
+                    <input type="text" name="q" class="search-input-small" value="{{ query }}">
+                    <button type="submit" class="search-button-small">Search</button>
+                </div>
+            </form>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="stats">
+            Found {{ total }} results for "{{ query }}"
+            {% if total > 0 %}
+                (page {{ current_page }} of {{ total_pages }})
+            {% endif %}
+        </div>
+
+        {% if results %}
+            <ul class="results-list">
+                {% for result in results %}
+                    <li class="result-item">
+                        <h3 class="result-title">
+                            <a href="{{ result.url }}" target="_blank">{{ result.title }}</a>
+                        </h3>
+                        <div class="result-url">{{ result.url }}</div>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if total_pages > 1 %}
+                <div class="pagination">
+                    {% if has_prev %}
+                        <a href="/search?q={{ query }}&page={{ current_page - 1 }}" class="pagination-link">← Previous</a>
+                    {% else %}
+                        <span class="pagination-link disabled">← Previous</span>
+                    {% endif %}
+                    
+                    <span class="page-info">{{ current_page }} / {{ total_pages }}</span>
+                    
+                    {% if has_next %}
+                        <a href="/search?q={{ query }}&page={{ current_page + 1 }}" class="pagination-link">Next →</a>
+                    {% else %}
+                        <span class="pagination-link disabled">Next →</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="no-results">
+                <h2>No results found</h2>
+                <p>Try different keywords or check your spelling</p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

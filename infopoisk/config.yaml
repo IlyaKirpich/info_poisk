@@ -1,0 +1,16 @@
+db:
+  host: "localhost"
+  port: 27017
+  database_name: "british_news"
+  collection_name: "pages"
+
+logic:
+  delay: 0.5
+  max_pages: 21000
+
+targets:
+  - url: "https://bbc.com.ua/"
+    source_name: "bbc"
+
+  - url: "https://huffpost.com/"
+    source_name: "huffpost"
